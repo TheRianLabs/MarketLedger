@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Mic } from "lucide-react";
 
 function AIAssistant({ onAddTransaction }) {
     const [transactionText, setTransactionText] = useState("");
@@ -36,7 +37,7 @@ function AIAssistant({ onAddTransaction }) {
             window.SpeechRecognition || window.webkitSpeechRecognition;
 
         if (!SpeechRecognition) {
-            setVoiceError("Voice input is not supported by your browser.");
+            setVoiceError("Your browser doesn't support voice input. Please use Google Chrome.");
             return;
         }
 
@@ -61,7 +62,18 @@ function AIAssistant({ onAddTransaction }) {
 
         recognition.onerror = (event) => {
             console.error("Speech recognition error:", event.error);
-            setVoiceError(`Voice recognition error: ${event.error}`);
+
+            if (event.error === "network") {
+                setVoiceError(
+                    "Voice recognition is unavailable in this browser. Please try Google Chrome."
+                );
+            } else if (event.error === "not-allowed") {
+                setVoiceError(
+                    "Microphone access denied. Please allow microphone permission."
+                );
+            } else {
+                setVoiceError("Voice recognition failed. Please try again.");
+            }
         };
 
         recognition.onend = () => {
@@ -108,7 +120,14 @@ function AIAssistant({ onAddTransaction }) {
                     disabled={isListening}
                     className="mt-3 px-4 py-2 rounded-lg border border-green-800 text-green-800 hover:bg-green-50 disabled:opacity-50"
                 >
-                    {isListening ? "Listening..." : "🎤 Speak"}
+                    {isListening ? (
+                        "Listening..."
+                    ) : (
+                        <span className="flex items-center gap-2">
+                            <Mic size={18} />
+                            Speak
+                        </span>
+                    )}
                 </button>   
 
                 {voiceError && (
