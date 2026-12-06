@@ -42,7 +42,7 @@ function AIAssistant({ onAddTransaction }) {
 
         const recognition = new SpeechRecognition();
 
-        recognition.lang = "en-NG";
+        recognition.lang = "en-US";
         recognition.continuous = false;
         recognition.interimResults = false;
 
@@ -59,8 +59,9 @@ function AIAssistant({ onAddTransaction }) {
             );
         };
 
-        recognition.onerror = () => {
-            setVoiceError("Voice recognition failed. Please try again.");
+        recognition.onerror = (event) => {
+            console.error("Speech recognition error:", event.error);
+            setVoiceError(`Voice recognition error: ${event.error}`);
         };
 
         recognition.onend = () => {
