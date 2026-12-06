@@ -1,6 +1,6 @@
 function Header() {
     return (
-        <header className="flex items-center justify-between bg-white border-b border-gray-200 px-8 py-5">
+        <header className="flex items-center justify-between shrink-0 h-20 bg-white border-b border-gray-200 px-8 py-5">
             <div>
                 <h2 className="text-2xl font-bold text-gray-900">
                     Dashboard

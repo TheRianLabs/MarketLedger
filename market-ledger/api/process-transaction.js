@@ -1,7 +1,40 @@
-
 import { GoogleGenAI } from "@google/genai";
 
+async function generateWithRetry(ai, request) {
+    const maxAttempts = 3;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+            return await ai.models.generateContent(request);
+
+        } catch (error) {
+            const isTemporaryError = [429, 500, 502, 503, 504]
+                .includes(error.status);
+
+            if (!isTemporaryError || attempt === maxAttempts) {
+                throw error;
+            }
+
+            console.log(`Gemini attempt ${attempt} failed. Retrying...`);
+
+            await new Promise(resolve =>
+                setTimeout(resolve, attempt * 2000)
+            );
+        }
+    }
+}
+
 export default async function handler(req, res) {
+    const allowedOrigin = "http://localhost:5173";
+
+    res.setHeader("Access-Control-Allow-Origin", allowedOrigin);
+    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+    if (req.method === "OPTIONS") {
+        return res.status(200).end();
+    }
+
     if (req.method !== "POST") {
         return res.status(405).json({
             error: "Method not allowed"
@@ -33,8 +66,8 @@ export default async function handler(req, res) {
 
         const today = new Date().toISOString().split("T")[0];
 
-        const response = await ai.models.generateContent({
-            model: "gemini-3.8-flash",
+        const response = await generateWithRetry(ai, {
+            model: "gemini-3.5-flash-lite",
 
             contents: `
                 You are a bookkeeping assistant for small market vendors.
