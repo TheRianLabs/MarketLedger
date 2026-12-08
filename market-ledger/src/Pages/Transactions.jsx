@@ -53,21 +53,27 @@ function Transactions({
                 </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto_auto] items-end gap-4 mb-6">
                 <input
                     type="text"
                     placeholder="Search transactions..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full max-w-md px-4 py-3 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-green-500"
+                    className="w-full px-4 py-3 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-green-500"
                 />
 
-                <input
-                    type="date"
-                    value={selectedDate}
-                    onChange={(e) => setSelectedDate(e.target.value)}
-                    className="w-full max-w-xs px-4 py-3 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-green-500"
-                />
+                <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Filter by date
+                    </label>
+
+                    <input
+                        type="date"
+                        value={selectedDate}
+                        onChange={(e) => setSelectedDate(e.target.value)}
+                        className="w-full max-w-xs px-4 py-3 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-green-500"
+                    />
+                </div>
 
                 <button
                     onClick={() => {

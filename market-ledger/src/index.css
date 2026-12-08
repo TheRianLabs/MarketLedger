@@ -8,3 +8,11 @@
   --text-color: #1E293B;
   --accent: #F59E0B;
 }
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}

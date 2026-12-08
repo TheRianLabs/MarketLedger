@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Mic } from "lucide-react";
 
 function AIAssistant({ onAddTransaction }) {
@@ -6,6 +6,8 @@ function AIAssistant({ onAddTransaction }) {
     const [extractedTransactions, setExtractedTransactions] = useState([]);
     const [isListening, setIsListening] = useState(false);
     const [voiceError, setVoiceError] = useState("");
+
+    const errorTimer = useRef(null);
 
     async function handleProcessTransactions() {
         try {
@@ -32,12 +34,22 @@ function AIAssistant({ onAddTransaction }) {
         }
     }
 
+    function showVoiceError(message) {
+    setVoiceError(message);
+
+    clearTimeout(errorTimer.current);
+
+    errorTimer.current = setTimeout(() => {
+        setVoiceError("");
+    }, 5000);
+}
+
     function handleVoiceInput() {
         const SpeechRecognition =
             window.SpeechRecognition || window.webkitSpeechRecognition;
 
         if (!SpeechRecognition) {
-            setVoiceError("Your browser doesn't support voice input. Please use Google Chrome.");
+            showVoiceError("Your browser doesn't support voice input. Please use Google Chrome.");
             return;
         }
 
@@ -64,15 +76,15 @@ function AIAssistant({ onAddTransaction }) {
             console.error("Speech recognition error:", event.error);
 
             if (event.error === "network") {
-                setVoiceError(
-                    "Voice recognition is unavailable in this browser. Please try Google Chrome."
+                showVoiceError(
+                    "Your browser doesn't support voice input. Please use Google Chrome."
                 );
             } else if (event.error === "not-allowed") {
-                setVoiceError(
+                showVoiceError(
                     "Microphone access denied. Please allow microphone permission."
                 );
             } else {
-                setVoiceError("Voice recognition failed. Please try again.");
+                showVoiceError("Voice recognition failed. Please try again.");
             }
         };
 
@@ -92,6 +104,12 @@ function AIAssistant({ onAddTransaction }) {
         setTransactionText("");
     }
 
+    function handleDeleteExtractedTransaction(index) {
+        setExtractedTransactions((prev) =>
+            prev.filter((_, i) => i !== index)
+        );
+    }
+
     return (
         <div className="max-w-3xl">
             <h2 className="text-2xl font-bold text-gray-900">
@@ -109,47 +127,71 @@ function AIAssistant({ onAddTransaction }) {
 
                 <textarea
                     value={transactionText}
-                    onChange={(e) => setTransactionText(e.target.value)}
+                    onChange={(e) => {
+                        setTransactionText(e.target.value);
+                        clearTimeout(errorTimer.current);
+                        setVoiceError("");
+                    }}
                     placeholder="Example: I sold 5 bags of rice for 75000 and spent 2000 on transportation."
                     className="w-full min-h-40 border border-gray-300 rounded-lg p-4 outline-none focus:ring-2 focus:ring-green-700"
                 />
 
-                <button
-                    type="button"
-                    onClick={handleVoiceInput}
-                    disabled={isListening}
-                    className="mt-3 px-4 py-2 rounded-lg border border-green-800 text-green-800 hover:bg-green-50 disabled:opacity-50"
-                >
-                    {isListening ? (
-                        "Listening..."
-                    ) : (
-                        <span className="flex items-center gap-2">
-                            <Mic size={18} />
-                            Speak
-                        </span>
-                    )}
-                </button>   
+                <div className="flex flex-col sm:flex-row gap-3 mt-4">
 
+                    <button
+                        type="button"
+                        onClick={handleVoiceInput}
+                        disabled={isListening}
+                        className="px-4 py-2 rounded-lg border border-green-800 text-green-800 hover:bg-green-50 disabled:opacity-50"
+                    >
+                        {isListening ? (
+                            "Listening..."
+                        ) : (
+                            <span className="flex items-center gap-2">
+                                <Mic size={18} />
+                                Speak
+                            </span>
+                        )}
+                    </button>           
+
+                    <button
+                        onClick={handleProcessTransactions}
+                        disabled={!transactionText.trim()}
+                        className="bg-green-800 text-white px-6 py-3 rounded-lg disabled:opacity-50"
+                    >
+                        Process Transactions
+                    </button>
+                </div>
+                
                 {voiceError && (
                     <p className="text-sm text-red-600 mt-2">
                         {voiceError}
                     </p>
-                )}             
-
-                <button
-                    onClick={handleProcessTransactions}
-                    disabled={!transactionText.trim()}
-                    className="mt-4 bg-green-800 text-white px-6 py-3 rounded-lg disabled:opacity-50"
-                >
-                    Process Transactions
-                </button>
+                )}  
             </div>
 
             {extractedTransactions.length > 0 && (
                 <div className="bg-white border border-gray-200 rounded-xl p-6 mt-8">
-                    <h3 className="text-lg font-semibold mb-5">
-                        Review Extracted Transactions
-                    </h3>
+                    <div className="flex justify-between items-center mb-5">
+                        <h3 className="text-lg font-semibold">
+                            Review Extracted Transactions
+                        </h3>
+
+                        <button
+                            onClick={() => {
+                                const confirmed = window.confirm(
+                                    "Are you sure you want to delete all extracted transactions?"
+                                );
+
+                                if (confirmed) {
+                                    setExtractedTransactions([]);
+                                }
+                            }}
+                            className="text-sm text-red-600 hover:text-red-800"
+                        >
+                            Delete All
+                        </button>
+                    </div>
 
                     {extractedTransactions.map((transaction, index) => (
                         <div
@@ -157,13 +199,22 @@ function AIAssistant({ onAddTransaction }) {
                             className="border border-gray-200 rounded-lg p-4 mb-4"
                         >
                             <div className="flex justify-between items-center mb-3">
-                                <span className="font-medium">
-                                    {transaction.type}
-                                </span>
+                                <div className="flex items-center gap-3">
+                                    <span className="font-medium">
+                                        {transaction.type}
+                                    </span>
 
-                                <span className="font-semibold text-green-800">
-                                    ₦{transaction.amount.toLocaleString()}
-                                </span>
+                                    <span className="font-semibold text-green-800">
+                                        ₦{transaction.amount.toLocaleString()}
+                                    </span>
+                                </div>
+
+                                <button
+                                    onClick={() => handleDeleteExtractedTransaction(index)}
+                                    className="text-red-600 hover:text-red-800 text-sm"
+                                >
+                                    Delete
+                                </button>
                             </div>
 
                             <p className="text-gray-700">

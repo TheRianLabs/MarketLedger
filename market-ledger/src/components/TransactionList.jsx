@@ -14,10 +14,10 @@ function TransactionList({ transactions }) {
             </div>
 
             <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
+                <table className="w-full min-w-[600px] text-sm text-left">
                     <thead className="bg-gray-50 text-gray-500">
                         <tr>
-                            <th className="p-4">Description</th>
+                            <th className="p-3 md:p-4">Description</th>
                             <th className="p-4">Type</th>
                             <th className="p-4">Date</th>
                             <th className="p-4 text-right">Amount</th>
