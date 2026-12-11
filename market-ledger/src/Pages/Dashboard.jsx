@@ -3,7 +3,13 @@ import StatCard from "../components/StatCard";
 import TransactionList from "../components/TransactionList";
 import AddTransaction from "../components/AddTransaction";
 
-function Dashboard({ transactions, onAddTransaction }) {
+function Dashboard({
+    transactions,
+    onAddTransaction,
+    currency,
+    exchangeRates,
+    dateFormat
+}) {
     const totalSales = transactions
         .filter((item) => item.type === "Sale")
         .reduce((total, item) => total + item.amount, 0);
@@ -37,6 +43,8 @@ function Dashboard({ transactions, onAddTransaction }) {
                     amount={totalSales}
                     icon={TrendingUp}
                     description="Your recorded sales"
+                    currency={currency}
+                    exchangeRates={exchangeRates}
                 />
 
                 <StatCard
@@ -44,6 +52,8 @@ function Dashboard({ transactions, onAddTransaction }) {
                     amount={totalExpenses}
                     icon={TrendingDown}
                     description="Your recorded expenses"
+                    currency={currency}
+                    exchangeRates={exchangeRates}
                 />
 
                 <StatCard
@@ -51,6 +61,8 @@ function Dashboard({ transactions, onAddTransaction }) {
                     amount={totalDebts}
                     icon={Clock}
                     description="Money customers owe you"
+                    currency={currency}
+                    exchangeRates={exchangeRates}
                 />
 
                 <StatCard
@@ -58,13 +70,20 @@ function Dashboard({ transactions, onAddTransaction }) {
                     amount={estimatedProfit}
                     icon={Wallet}
                     description="Sales minus expenses"
+                    currency={currency}
+                    exchangeRates={exchangeRates}
                 />
 
             </div>
 
             <AddTransaction onAddTransaction={onAddTransaction} />
 
-            <TransactionList transactions={transactions} />
+            <TransactionList 
+                transactions={transactions} 
+                currency={currency}
+                exchangeRates={exchangeRates}
+                dateFormat={dateFormat}
+            />
         </div>
     );
 }

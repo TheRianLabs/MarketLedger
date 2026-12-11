@@ -1,7 +1,12 @@
 import { useState, useRef } from "react";
+import { formatCurrency } from "../utils/currency";
 import { Mic } from "lucide-react";
 
-function AIAssistant({ onAddTransaction }) {
+function AIAssistant({
+    onAddTransaction,
+    currency,
+    exchangeRates
+}) {
     const [transactionText, setTransactionText] = useState("");
     const [extractedTransactions, setExtractedTransactions] = useState([]);
     const [isListening, setIsListening] = useState(false);
@@ -205,7 +210,7 @@ function AIAssistant({ onAddTransaction }) {
                                     </span>
 
                                     <span className="font-semibold text-green-800">
-                                        ₦{transaction.amount.toLocaleString()}
+                                        {formatCurrency(transaction.amount, currency, exchangeRates)}
                                     </span>
                                 </div>
 

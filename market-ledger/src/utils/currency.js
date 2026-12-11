@@ -16,3 +16,19 @@ export const currencies = {
         symbol: "€"
     }
 };
+
+export function formatCurrency(amount, currency = "NGN", exchangeRates = {}) {
+    const rate = currency === "NGN" ? 1 : exchangeRates[currency];
+
+    if (typeof rate !== "number" || !Number.isFinite(rate)) {
+        return "Rate unavailable";
+    }
+
+    const convertedAmount = amount * rate;
+
+    return new Intl.NumberFormat("en", {
+        style: "currency",
+        currency,
+        maximumFractionDigits: 2
+    }).format(convertedAmount);
+}

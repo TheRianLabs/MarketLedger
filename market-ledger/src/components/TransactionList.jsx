@@ -1,4 +1,12 @@
-function TransactionList({ transactions }) {
+import { formatCurrency } from "../utils/currency";
+import { formatDate } from "../utils/date";
+
+function TransactionList({
+    transactions,
+    currency,
+    exchangeRates,
+    dateFormat
+}) {
     return (
         <div className="bg-white border border-gray-200 rounded-xl mt-8 overflow-hidden">
 
@@ -44,11 +52,11 @@ function TransactionList({ transactions }) {
                                 </td>
 
                                 <td className="p-4 text-gray-500">
-                                    {transaction.date}
+                                    {formatDate(transaction.date, dateFormat)}
                                 </td>
 
                                 <td className="p-4 text-right font-semibold">
-                                    ₦{transaction.amount.toLocaleString()}
+                                    {formatCurrency(transaction.amount, currency, exchangeRates)}
                                 </td>
                             </tr>
                         ))}

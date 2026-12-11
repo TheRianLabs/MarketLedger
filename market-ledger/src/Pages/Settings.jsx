@@ -5,23 +5,22 @@ function Settings({
     onDeleteTransaction,
     onRestoreTransactions,
     businessProfile,
-    setBusinessProfile
+    setBusinessProfile,
+    currency,
+    setCurrency,
+    dateFormat,
+    setDateFormat
 }) {
     const [success, setSuccess] = useState("");
-    const [currency, setCurrency] = useState("NGN");
-    const [dateFormat, setDateFormat] = useState("DD/MM/YYYY");
     const [profileForm, setProfileForm] = useState(businessProfile);
 
-    useEffect(() => {
-        const savedPreferences = localStorage.getItem("marketLedgerPreferences");
+    // useEffect(() => {
+    //     const savedPreferences = localStorage.getItem("marketLedgerPreferences");
 
-        if (savedPreferences) {
-            const parsedPreferences = JSON.parse(savedPreferences);
-
-            setCurrency(parsedPreferences.currency);
-            setDateFormat(parsedPreferences.dateFormat);
-        }
-    }, []);
+    //     if (savedPreferences) {
+    //         const parsedPreferences = JSON.parse(savedPreferences);
+    //     }
+    // }, []);
 
     useEffect(() => {
         setProfileForm(businessProfile);

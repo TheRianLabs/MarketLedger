@@ -1,9 +1,14 @@
 import { useState } from "react";
+import { formatCurrency } from "../utils/currency";
+import { formatDate } from "../utils/date";
 
 function Transactions({
     transactions,
     onDeleteTransaction,
-    onEditTransaction
+    onEditTransaction,
+    currency,
+    exchangeRates,
+    dateFormat
 }) {
     const [activeFilter, setActiveFilter] = useState("All");
     const [searchTerm, setSearchTerm] = useState("");
@@ -125,9 +130,9 @@ function Transactions({
                                             : "text-orange-600"
                                     }`}>
                                         {transaction.type === "Expense" ? "-" : "+"}
-                                        ₦{transaction.amount.toLocaleString()}
+                                        {formatCurrency(transaction.amount, currency, exchangeRates)}
                                     </p>
-                                    <p className="text-sm text-gray-400">{transaction.date}</p>
+                                    <p className="text-sm text-gray-400">{formatDate(transaction.date, dateFormat)}</p>
                                 </div>
 
                                 <div className="flex flex-col items-end gap-3">

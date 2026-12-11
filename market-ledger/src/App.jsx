@@ -31,6 +31,53 @@ function App() {
         return localStorage.getItem("activePage") || "dashboard";
     });
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const [currency, setCurrency] = useState(() => {
+        const savedPreferences = localStorage.getItem("marketLedgerPreferences");
+
+        if (savedPreferences) {
+            return JSON.parse(savedPreferences).currency || "NGN";
+        }
+
+        return "NGN";
+    });
+    const [exchangeRates, setExchangeRates] = useState({
+        NGN: 1
+    });
+    const [dateFormat, setDateFormat] = useState(() => {
+        const savedPreferences = localStorage.getItem("marketLedgerPreferences");
+
+        if (savedPreferences) {
+            return JSON.parse(savedPreferences).dateFormat || "DD/MM/YYYY";
+        }
+
+        return "DD/MM/YYYY";
+    });
+
+    useEffect(() => {
+        async function fetchExchangeRates() {
+            try {
+                const response = await fetch(
+                    "https://open.er-api.com/v6/latest/NGN"
+                );
+
+                if (!response.ok) {
+                    throw new Error("Failed to fetch exchange rates.");
+                }
+
+                const data = await response.json();
+
+                if (data.result !== "success") {
+                    throw new Error("Exchange rate service unavailable.");
+                }
+
+                setExchangeRates(data.rates);
+            } catch (error) {
+                console.error("Exchange rate error:", error);
+            }
+        }
+
+        fetchExchangeRates();
+    }, []);
 
     useEffect(() => {
         localStorage.setItem(
@@ -104,6 +151,9 @@ function App() {
                         <Dashboard
                             transactions={transactions}
                             onAddTransaction={handleAddTransaction}
+                            currency={currency}
+                            exchangeRates={exchangeRates}
+                            dateFormat={dateFormat}
                         />
                     )}
 
@@ -112,11 +162,18 @@ function App() {
                             transactions={transactions}
                             onDeleteTransaction={handleDeleteTransaction}
                             onEditTransaction={handleEditTransaction}
+                            currency={currency}
+                            exchangeRates={exchangeRates}
+                            dateFormat={dateFormat}
                         />
                     )}
 
                     {activePage === "ai" && (
-                        <AIAssistant onAddTransaction={handleAddTransaction} />
+                        <AIAssistant 
+                            onAddTransaction={handleAddTransaction} 
+                            currency={currency}
+                            exchangeRates={exchangeRates}
+                        />
                     )}
 
                     {activePage === "settings" && (
@@ -126,6 +183,10 @@ function App() {
                             onRestoreTransactions={handleRestoreTransactions}
                             businessProfile={businessProfile}
                             setBusinessProfile={setBusinessProfile}
+                            currency={currency}
+                            setCurrency={setCurrency}
+                            dateFormat={dateFormat}
+                            setDateFormat={setDateFormat}
                         />
                     )}
                 </div>
